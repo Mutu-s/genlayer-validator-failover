@@ -1,0 +1,12 @@
+# Run the reconcile pass every 30s. Fast enough to cut over well inside the
+# strike/ban window, slow enough not to thrash.
+[Unit]
+Description=Run GenLayer validator failover reconcile periodically
+
+[Timer]
+OnBootSec=60
+OnUnitActiveSec=30
+AccuracySec=5
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,19 @@
+# Runs one reconcile pass: promote on cold start, fail over if the lease-holder
+# is unhealthy and the standby is promotable, otherwise hold. Pair with the timer.
+# Install on the host that is ALLOWED to act as the failover controller.
+[Unit]
+Description=GenLayer validator failover reconcile
+After=network-online.target
+
+[Service]
+Type=oneshot
+# --apply lets it run systemctl start/stop; drop it to log the plan only.
+ExecStart=/usr/bin/python3 /opt/glfailover/glfailover.py reconcile \
+  --active-unit genlayer-clarke.service \
+  --standby-unit genlayer-clarke-standby.service \
+  --active-ops http://127.0.0.1:9153 \
+  --standby-ops http://10.0.0.2:9153 \
+  --lease /var/lib/glfailover/signing.lease \
+  --apply
+# The controller only ever starts/stops the two units above; least privilege.
+User=glfailover
